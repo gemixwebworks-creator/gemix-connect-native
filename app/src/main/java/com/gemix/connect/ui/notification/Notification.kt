@@ -38,7 +38,6 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.gemix.connect.MainActivity
-import com.gemix.connect.R
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -145,10 +144,10 @@ object GemixNotificationManager {
 
 // ============================================================
 // FILE 10B - RingtoneManager (Caller Tune + Ringtone + Synth)
-// Path: ui/notification/RingtoneManager.kt
+// Path: ui/notification/GemixRingtoneManager.kt
 // JS: playGemixSynthTone(kind) - ToneGenerator ku close native version
 // ============================================================
-object RingtoneManager {
+object GemixRingtoneManager {
     private var mediaPlayer: MediaPlayer? = null
     private var callerJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Main)
@@ -214,7 +213,7 @@ object RingtoneManager {
             .apply()
     }
 
-    private fun getDefaultUri(): Uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
+    private fun getDefaultUri(): Uri = android.media.GemixRingtoneManager.getDefaultUri(android.media.GemixRingtoneManager.TYPE_RINGTONE)
 
     private fun playOnce(ctx: Context, uri: Uri) {
         try {
@@ -290,7 +289,7 @@ class GemixMessagingService : FirebaseMessagingService() {
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(svc) else startService(svc)
                 GemixNotificationManager.showIncomingCall(this, callerName, label, peerNum)
-                RingtoneManager.playRingtone(this)
+                GemixRingtoneManager.playRingtone(this)
             }
             "message" -> {
                 val preview = data["preview"] ?: data["body"] ?: "New message"
@@ -342,6 +341,6 @@ class GemixCallService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        RingtoneManager.stopAll()
+        GemixRingtoneManager.stopAll()
     }
 }
