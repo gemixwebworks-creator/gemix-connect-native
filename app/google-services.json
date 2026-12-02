@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "338785603841",
+    "project_id": "gemix-communication",
+    "storage_bucket": "gemix-communication.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:338785603841:android:d9a475d4f2b725b35ecb00",
+        "android_client_info": {
+          "package_name": "com.gemix.connect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXVrcoLEepiFySrof_hGHTLe5sFXFi0bQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
