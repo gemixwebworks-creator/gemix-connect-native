@@ -438,6 +438,18 @@ class FirestoreRepo(
     // JS: doc(db, "calls", callDocId) - File 8-9 ku theva
     // ============================================================
 
+    suspend fun getCallDocOnce(callDocId: String): Map<String, Any?>? {
+        return try {
+            val snap = db.collection(FirestorePaths.CALLS)
+                .document(callDocId)
+                .get()
+                .await()
+            if (!snap.exists()) null else snap.data
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun createCallDoc(callDocId: String, data: Map<String, Any?>) {
         try {
             db.collection(FirestorePaths.CALLS).document(callDocId).set(data).await()
@@ -454,6 +466,100 @@ class FirestoreRepo(
                 }
                 onChange(snap.data)
             }
+    }
+
+
+    suspend fun updateCallDoc(callDocId: String, data: Map<String, Any?>) {
+        try {
+            db.collection(FirestorePaths.CALLS)
+                .document(callDocId)
+                .set(data, SetOptions.merge())
+                .await()
+        } catch (_: Exception) { }
+    }
+
+    suspend fun deleteCallDoc(callDocId: String) {
+        try {
+            db.collection(FirestorePaths.CALLS)
+                .document(callDocId)
+                .delete()
+                .await()
+        } catch (_: Exception) { }
+    }
+
+    suspend fun addIceCandidate(
+        callDocId: String,
+        role: String,
+        candidateData: Map<String, Any?>
+    ) {
+        try {
+            db.collection(FirestorePaths.CALLS)
+                .document(callDocId)
+                .collection("candidates")
+                .add(
+                    candidateData + mapOf(
+                        "role" to role,
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                .await()
+        } catch (_: Exception) { }
+    }
+
+    fun listenIceCandidates(
+        callDocId: String,
+        remoteRole: String,
+        onCandidate: (Map<String, Any?>) -> Unit
+    ): ListenerRegistration {
+        return db.collection(FirestorePaths.CALLS)
+            .document(callDocId)
+            .collection("candidates")
+            .whereEqualTo("role", remoteRole)
+            .addSnapshotListener { snap, _ ->
+                if (snap == null) return@addSnapshotListener
+                for (change in snap.documentChanges) {
+                    if (change.type == com.google.firebase.firestore.DocumentChange.Type.ADDED) {
+                        change.document.data?.let { onCandidate(it) }
+                    }
+                }
+            }
+    }
+
+    suspend fun checkPeerOnlineOnce(gemixNum: String): Boolean {
+        if (gemixNum.isEmpty()) return false
+        return try {
+            val snap = db.collection(FirestorePaths.USERS)
+                .document(gemixNum)
+                .get()
+                .await()
+            if (!snap.exists()) false
+            else snap.getBoolean("online") == true || snap.getBoolean("isOnline") == true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    suspend fun saveMissedCall(
+        peerGemixNum: String,
+        callerGemixNum: String,
+        callerName: String,
+        isVideo: Boolean
+    ) {
+        if (peerGemixNum.isEmpty()) return
+        try {
+            db.collection(FirestorePaths.USERS)
+                .document(peerGemixNum)
+                .collection("missedCalls")
+                .add(
+                    mapOf(
+                        "callerGemixNum" to callerGemixNum,
+                        "callerName" to callerName,
+                        "isVideo" to isVideo,
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                .await()
+        } catch (_: Exception) { }
     }
 
     // --- Helper: Firestore Document -> ChatMessage ---

@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -16,11 +17,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.gemix.connect.ui.theme.GemixColors
 import com.gemix.connect.utils.neuBlueButton
 import com.gemix.connect.utils.neuCard
 import com.gemix.connect.utils.neuCircle
 import com.gemix.connect.utils.neuPressed
+import org.webrtc.SurfaceViewRenderer
 
 @Composable
 fun CallScreen(
@@ -56,6 +59,12 @@ fun CallScreen(
         else -> state.state.name
     }
 
+    DisposableEffect(isVideo) {
+        onDispose {
+            vm.bindRemoteRenderer(null)
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -67,7 +76,6 @@ fun CallScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Bar - Minimize & Call Type Pill
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -99,7 +107,6 @@ fun CallScreen(
                 }
             }
 
-            // Center Caller Avatar, Status & Timer
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -154,26 +161,46 @@ fun CallScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(140.dp)
+                            .height(170.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .neuPressed()
-                            .padding(14.dp),
-                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (state.isCameraOn) {
-                                if (state.useFrontCamera) "Front Camera Active" else "Rear Camera Active"
-                            } else {
-                                "Camera Off"
+                        AndroidView(
+                            factory = { ctx ->
+                                SurfaceViewRenderer(ctx).also { renderer ->
+                                    vm.bindRemoteRenderer(renderer)
+                                }
                             },
-                            fontSize = 13.sp,
-                            color = GemixColors.TextGrey
+                            update = { renderer ->
+                                vm.bindRemoteRenderer(renderer)
+                            },
+                            modifier = Modifier.fillMaxSize()
                         )
+
+                        if (!state.remoteVideoActive) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(GemixColors.Background.copy(alpha = 0.85f))
+                                    .padding(14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (state.isCameraOn) {
+                                        if (state.useFrontCamera) "Front Camera Ready • Waiting for Peer Video"
+                                        else "Rear Camera Ready • Waiting for Peer Video"
+                                    } else {
+                                        "Camera Off"
+                                    },
+                                    fontSize = 13.sp,
+                                    color = GemixColors.TextGrey
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            // Bottom Controls - Incoming vs Active Call
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp),
