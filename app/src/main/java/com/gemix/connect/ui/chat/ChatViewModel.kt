@@ -1,31 +1,7 @@
-// ============================================================
-// GEMIX CONNECT - NATIVE RESTART - FILE 8 / 11
-// Path: app/src/main/java/com/gemix/connect/ui/chat/ChatViewModel.kt
-// + ChatScreen.kt (same folder la 2 files ah vechuko, illa ithula serthu vechuko)
-// Source: nee anupina NEW app.js - Chat + Tick Red/Orange/Green
-// ============================================================
-// Ithu mattum paste pannu. File 1-7 ah thodathe.
-// Adutha file: File 9 - Call + Video Call
-// ============================================================
-// Web JS mapping (exact):
-// - TICK_RANK = { sent:1, delivered:2, read:3 } - downgrade aagave koodathu
-// - TICK_GLYPH: sent="✓", delivered="✓✓", read="✓✓"
-// - CSS: .gemix-msg-tick[data-tick="sent"] = grey, delivered = white,
-//   read = #38bdf8 (Web blue) -> NATIVE: nee sonna maari Red/Orange/Green
-//   sent = RED #FF4B5C, delivered = ORANGE #FF8C00, read = GREEN #2ECC71
-// - sendMessage() -> sendText()
-// - chats/{chatId}/messages -> FirestoreRepo la same path
-// - forward, delete, copy, download -> ChatViewModel la
-// ============================================================
 package com.gemix.connect.ui.chat
+
 import androidx.compose.ui.graphics.Color
 import com.gemix.connect.ui.theme.GemixColors
-
-private val GemixBg: Color get() = GemixColors.Background
-private val GemixSubText: Color get() = GemixColors.TextGrey
-private val GemixText: Color get() = GemixColors.TextDark
-private val GemixBlue: Color get() = GemixColors.Blue
-
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -56,6 +32,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+// ============================================================
+// GEMIX CONNECT - NATIVE RESTART - FILE 8 / 11
+// Path: app/src/main/java/com/gemix/connect/ui/chat/ChatViewModel.kt
+// + ChatScreen.kt (same folder la 2 files ah vechuko, illa ithula serthu vechuko)
+// Source: nee anupina NEW app.js - Chat + Tick Red/Orange/Green
+// ============================================================
+// Ithu mattum paste pannu. File 1-7 ah thodathe.
+// Adutha file: File 9 - Call + Video Call
+// ============================================================
+// Web JS mapping (exact):
+// - TICK_RANK = { sent:1, delivered:2, read:3 } - downgrade aagave koodathu
+// - TICK_GLYPH: sent="✓", delivered="✓✓", read="✓✓"
+// - CSS: .gemix-msg-tick[data-tick="sent"] = grey, delivered = white,
+//   read = #38bdf8 (Web blue) -> NATIVE: nee sonna maari Red/Orange/Green
+//   sent = RED #FF4B5C, delivered = ORANGE #FF8C00, read = GREEN #2ECC71
+// - sendMessage() -> sendText()
+// - chats/{chatId}/messages -> FirestoreRepo la same path
+// - forward, delete, copy, download -> ChatViewModel la
+// ============================================================
+
+private val GemixBg: Color get() = GemixColors.Background
+private val GemixSubText: Color get() = GemixColors.TextGrey
+private val GemixText: Color get() = GemixColors.TextDark
+private val GemixBlue: Color get() = GemixColors.Blue
+
 
 // ============================================================
 // TICK - NEE SONNA MAARI MATTUM: Red / Orange / Green

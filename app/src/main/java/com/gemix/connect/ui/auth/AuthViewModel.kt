@@ -205,10 +205,10 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 // License thirumba verify - Shop la activate pannathu confirm
                 val fullUserId = SessionManager.fullUserId(s.userIdSuffix)
-                val snap = repo.getLicense(fullUserId)
-                if (snap != null && snap.exists()) {
-                    val status = (snap.getString("status") ?: "").lowercase()
-                    val licensedNum = (snap.getString("gemixNum") ?: "").trim()
+                val lic = repo.getLicense(fullUserId)
+                if (lic != null) {
+                    val status = lic.status.lowercase()
+                    val licensedNum = lic.gemixNum.trim()
                     if (status != "active") {
                         _ui.value = _ui.value.copy(isLoading = false, error = "License not active. Please activate via Shop.")
                         return@launch
@@ -276,14 +276,13 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     // ============================================================
     private fun startMonitorLicense(fullUserId: String) {
         monitorJob?.cancel()
-        monitorJob = viewModelScope.launch {
-            repo.listenLicense(fullUserId).collect { snap ->
-                if (snap != null && snap.exists()) {
-                    val status = (snap.getString("status") ?: "").lowercase()
-                    if (status == "inactive" || status == "deactivated" || status == "blocked") {
-                        logout("Your license was deactivated. Please contact support.")
-                    }
-                }
+        monitorJob?.cancel()
+        repo.listenLicense(fullUserId) { lic ->
+            val status = (lic?.status ?: "").lowercase()
+            if (status == "inactive" || status == "deactivated" || status == "blocked") {
+                logout("Your license was deactivated. Please contact support.")
+            }
+        }
             }
         }
     }

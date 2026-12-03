@@ -1,3 +1,10 @@
+package com.gemix.connect.data
+
+import android.content.Context
+import android.util.Base64
+import com.gemix.connect.data.model.GemixProfile
+import java.security.MessageDigest
+
 // ============================================================
 // GEMIX CONNECT - FILE 11A / 11 - LAST FILE
 // Path: app/src/main/java/com/gemix/connect/data/BackupManager.kt
@@ -12,17 +19,9 @@
 // - Firestore: gemix_backups/{gemixNum} -> { data, updatedAt, version }
 // - LS: gemix_last_backup, gemix_pending_login, gemix_vip_session
 // ============================================================
-package com.gemix.connect.data
 
-typealias GemixUser = GemixProfile
 
-import android.util.Base64
-import com.gemix.connect.data.model.GemixProfile
 
-import android.content.Context
-import com.gemix.connect.data.model.GemixUser
-import java.security.MessageDigest
-import java.util.Base64
 
 object BackupManager {
 
@@ -80,7 +79,7 @@ object BackupManager {
             }
             val encrypted = encryptBackup(backupJson, masterKey)
             repo.saveBackup(profile.gemixNum, encrypted)
-            repo.saveKeyIndex(sha256Hex(masterKey), profile.userId, profile.gemixNum)
+            repo.saveKeyIndex(profile.userId, profile.gemixNum)
             ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).edit()
                 .putLong("gemix_last_backup", System.currentTimeMillis())
                 .apply()
@@ -96,7 +95,7 @@ object BackupManager {
         repo: FirestoreRepo,
         session: SessionManager,
         masterKey: String
-    ): Result<GemixUser> {
+    ): Result<GemixProfile> {
         return try {
             if (masterKey.isEmpty()) return Result.failure(Exception("Master Key kudunga Machi!"))
             val keyHash = sha256Hex(masterKey)
@@ -110,13 +109,12 @@ object BackupManager {
             val plain = decryptBackup(encrypted, masterKey)
             if (plain.isEmpty()) return Result.failure(Exception("Decrypt fail - Master Key sariya?"))
             val name = Regex("\"name\":\"([^\"]+)\"").find(plain)?.groupValues?.getOrNull(1) ?: ""
-            val user = GemixUser(
+            val user = GemixProfile(
                 gemixNum = gemixNum,
                 name = name,
-                userId = userId,
-                masterKeyHash = keyHash
+                userId = userId
             )
-            session.saveSession(user, masterKey)
+            session.saveSession(user)
             ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).edit()
                 .remove("gemix_pending_login")
                 .apply()
@@ -132,7 +130,7 @@ object BackupManager {
         repo: FirestoreRepo,
         session: SessionManager,
         masterKey: String
-    ): Result<GemixUser> {
+    ): Result<GemixProfile> {
         return restoreWithMasterKey(ctx, repo, session, masterKey)
     }
 }

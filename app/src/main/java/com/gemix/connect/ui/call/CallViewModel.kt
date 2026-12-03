@@ -68,23 +68,24 @@ class CallViewModel(app: Application) : AndroidViewModel(app) {
         // JS: listenIncomingCall - calls/{myGemixNum} onSnapshot
         val me = session.currentProfile
         if (me != null) {
-            incomingJob = viewModelScope.launch {
-                repo.listenIncomingCall(me.gemixNum).collect { data ->
-                    if (data != null) {
-                        val status = data["status"] as? String ?: ""
-                        val callerNum = data["callerGemixNum"] as? String ?: ""
-                        if (status == "ringing" && callerNum != me.gemixNum) {
-                            _ui.value = _ui.value.copy(
-                                showIncomingBanner = true,
-                                incomingCallerName = data["callerName"] as? String ?: "Incoming Call",
-                                incomingIsVideo = data["isVideo"] as? Boolean ?: false,
-                                peerGemixNum = callerNum,
-                                peerName = data["callerName"] as? String ?: "",
-                                callType = if (data["isVideo"] as? Boolean == true) CallType.VIDEO else CallType.AUDIO
-                            )
-                            // File 10 RingtoneManager.playRingtone() ah MainActivity la trigger pannu
-                        }
-                    } else {
+            repo.listenIncomingCall(me.gemixNum) { data ->
+                if (data != null) {
+                    val status = data["status"] as? String ?: ""
+                    val callerNum = data["callerGemixNum"] as? String ?: ""
+                    if (status == "ringing" && callerNum != me.gemixNum) {
+                        _ui.value = _ui.value.copy(
+                            showIncomingBanner = true,
+                            incomingCallerName = data["callerName"] as? String ?: "Incoming Call",
+                            incomingIsVideo = data["isVideo"] as? Boolean ?: false,
+                            peerGemixNum = callerNum,
+                            peerName = data["callerName"] as? String ?: "",
+                            callType = if (data["isVideo"] as? Boolean == true) CallType.VIDEO else CallType.AUDIO
+                        )
+                    }
+                } else {
+                    _ui.value = _ui.value.copy(showIncomingBanner = false)
+                }
+            } else {
                         _ui.value = _ui.value.copy(showIncomingBanner = false)
                     }
                 }
@@ -151,12 +152,14 @@ class CallViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 // Signalling doc create - WebRTC offer MainActivity la
                 repo.createCallDoc(
-                    callDocId = s.peerGemixNum,
+                    callDocId = peerGemixNum,
                     data = mapOf(
                         "peerGemixNum" to peerGemixNum,
-                    callerGemixNum = me.gemixNum,
-                    callerName = me.name,
-                    isVideo = isVideo
+                        "callerGemixNum" to me.gemixNum,
+                        "callerName" to me.name,
+                        "isVideo" to isVideo,
+                        "status" to "ringing"
+                    )
                 )
                 _ui.value = _ui.value.copy(state = CallState.CONNECTING, statusText = "CONNECTING...")
                 startTimer()

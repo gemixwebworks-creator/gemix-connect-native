@@ -105,7 +105,7 @@ object GemixNotificationManager {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("gemix_call_action", "decline"); putExtra("gemix_peer", peerNum)
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notif = NotificationCompat.Builder(ctx, GemixChannels.CALL)
+        var notif = NotificationCompat.Builder(ctx, GemixChannels.CALL)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(callerName)
             .setContentText(callTypeLabel)
@@ -277,12 +277,12 @@ class GemixMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(msg)
         val data = msg.data
         val type = data["type"] ?: "message"
-        val callerName = data["callerName"] ?: data["senderName"] ?: "Gemix"
-        val peerNum = data["peerGemixNum"] ?: data["callerGemixNum"] ?: ""
+        var callerName = data["callerName"] ?: data["senderName"] ?: "Gemix"
+        var peerNum = data["peerGemixNum"] ?: data["callerGemixNum"] ?: ""
         when (type) {
             "call", "incoming_call" -> {
-                val isVideo = data["isVideo"] == "true"
-                val label = if (isVideo) "VIP Video Call" else "VIP Voice Call"
+                var isVideo = data["isVideo"] == "true"
+                var label = if (isVideo) "VIP Video Call" else "VIP Voice Call"
                 // Foreground service start pannu - Call screen kaatu
                 val svc = Intent(this, GemixCallService::class.java).apply {
                     putExtra("callerName", callerName); putExtra("peerNum", peerNum); putExtra("isVideo", isVideo)
