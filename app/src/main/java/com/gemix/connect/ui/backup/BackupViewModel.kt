@@ -30,7 +30,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
     private val session = SessionManager(ctx)
     private val repo = FirestoreRepo()
     private val _ui = MutableStateFlow(
-        BackupUiState(lastBackupTime = ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).getLong("gemix_last_backup", 0L))
+        BackupUiState(lastBackupTime = session.getLastBackupMillis())
     )
     val ui: StateFlow<BackupUiState> = _ui.asStateFlow()
 

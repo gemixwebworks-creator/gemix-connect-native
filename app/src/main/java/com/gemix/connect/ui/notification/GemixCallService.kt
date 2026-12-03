@@ -14,13 +14,14 @@ class GemixCallService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val callerName = intent?.getStringExtra("callerName") ?: "Incoming Call"
-        val peerNum = intent?.getStringExtra("peerNum") ?: ""
-        val isVideo = intent?.getBooleanExtra("isVideo", false) ?: false
+        val safeIntent = intent ?: Intent()
+        val callerName = safeIntent.getStringExtra("callerName") ?: "Incoming Call"
+        val peerNum = safeIntent.getStringExtra("peerNum") ?: ""
+        val isVideo = safeIntent.getBooleanExtra("isVideo", false)
         val label = if (isVideo) "VIP Video Call" else "VIP Voice Call"
         GemixNotificationManager.ensureChannels(this)
         val openIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             putExtra("gemix_peer", peerNum)
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notif = NotificationCompat.Builder(this, GemixChannels.SERVICE)

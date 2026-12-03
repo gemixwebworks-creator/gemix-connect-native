@@ -50,7 +50,7 @@ object RingtoneManager {
     // JS: gemix_custom_ringtone
     fun getCustomRingtoneUri(ctx: Context): Uri {
         val prefs = ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE)
-        val saved = prefs.getString("gemix_custom_ringtone_uri", null)
+        val saved = prefs.getString("gemix_custom_ringtone", null)
         if (!saved.isNullOrEmpty()) {
             try { return Uri.parse(saved) } catch (_: Exception) {}
         }
@@ -59,14 +59,14 @@ object RingtoneManager {
 
     fun setCustomRingtoneUri(ctx: Context, uri: Uri) {
         ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).edit()
-            .putString("gemix_custom_ringtone_uri", uri.toString())
+            .putString("gemix_custom_ringtone", uri.toString())
             .putString("gemix_custom_ringtone_name", uri.lastPathSegment ?: "Custom Ringtone")
             .apply()
     }
 
     fun clearCustomRingtone(ctx: Context) {
         ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).edit()
-            .remove("gemix_custom_ringtone_uri")
+            .remove("gemix_custom_ringtone")
             .remove("gemix_custom_ringtone_name")
             .apply()
     }

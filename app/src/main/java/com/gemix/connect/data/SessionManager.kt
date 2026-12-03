@@ -155,6 +155,16 @@ class SessionManager(context: Context) {
 
     fun getLastBackupIso(): String? = prefs.getString(KEY_LAST_BACKUP, null)
 
+    fun saveLastBackupMillis(millis: Long) {
+        prefs.edit().putLong(KEY_LAST_BACKUP, millis).apply()
+    }
+
+    fun getLastBackupMillis(): Long = try {
+        prefs.getLong(KEY_LAST_BACKUP, 0L)
+    } catch (_: ClassCastException) {
+        0L
+    }
+
     // ============================================================
     // CUSTOM RINGTONE - gemix_custom_ringtone
     // JS: localStorage gemix_custom_ringtone + gemix_custom_ringtone_name
