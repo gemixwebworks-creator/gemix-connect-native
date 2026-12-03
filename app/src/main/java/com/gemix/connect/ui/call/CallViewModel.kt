@@ -161,6 +161,7 @@ class CallViewModel(app: Application) : AndroidViewModel(app) {
                         "status" to "ringing"
                     )
                 )
+                )
                 _ui.value = _ui.value.copy(state = CallState.CONNECTING, statusText = "CONNECTING...")
                 startTimer()
             } catch (e: Exception) {

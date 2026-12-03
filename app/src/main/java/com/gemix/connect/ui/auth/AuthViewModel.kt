@@ -121,9 +121,9 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val snap = repo.getLicense(fullUserId)
                 if (_ui.value.userIdSuffix.trim() != suffix) return@launch
-                if (snap != null && snap.exists()) {
-                    val rawNum = (snap.getString("gemixNum") ?: "").trim()
-                    val status = (snap.getString("status") ?: "").lowercase()
+                if (snap != null && (snap.gemixNum.isNotEmpty() || snap.status.isNotEmpty())) {
+                    val rawNum = (snap.gemixNum ?: "").trim()
+                    val status = (snap.status ?: "").lowercase()
                     if (status == "active" && rawNum.matches(Regex("\\d{5}"))) {
                         _ui.value = _ui.value.copy(
                             gemixNum = rawNum,
@@ -281,8 +281,6 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
             val status = (lic?.status ?: "").lowercase()
             if (status == "inactive" || status == "deactivated" || status == "blocked") {
                 logout("Your license was deactivated. Please contact support.")
-            }
-        }
             }
         }
     }
