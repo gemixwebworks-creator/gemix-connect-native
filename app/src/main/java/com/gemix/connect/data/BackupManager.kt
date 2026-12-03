@@ -79,7 +79,7 @@ object BackupManager {
             }
             val encrypted = encryptBackup(backupJson, masterKey)
             repo.saveBackup(profile.gemixNum, encrypted)
-            repo.saveKeyIndex(profile.userId, profile.gemixNum)
+            repo.saveKeyIndex(sha256Hex(masterKey), profile.userId, profile.gemixNum)
             ctx.getSharedPreferences("gemix_prefs", Context.MODE_PRIVATE).edit()
                 .putLong("gemix_last_backup", System.currentTimeMillis())
                 .apply()
