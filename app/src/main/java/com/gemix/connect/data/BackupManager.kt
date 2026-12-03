@@ -135,12 +135,12 @@ object BackupManager {
     }
 }
 
-private fun getChatsJsonForBackup(gemixNum: String): String = "{}"
+private fun com.gemix.connect.data.FirestoreRepo.getChatsJsonForBackup(gemixNum: String): String = "{}"
 
-private suspend fun saveBackup(gemixNum: String, payload: String) {}
+private suspend fun com.gemix.connect.data.FirestoreRepo.saveBackup(gemixNum: String, payload: String) {}
 
-private suspend fun saveKeyIndex(keyHash: String, userId: String, gemixNum: String) {}
+private suspend fun com.gemix.connect.data.FirestoreRepo.saveKeyIndex(keyHash: String, userId: String, gemixNum: String) {}
 
-private suspend fun getKeyIndex(keyHash: String): Map<String, Any?>? = null
+private suspend fun com.gemix.connect.data.FirestoreRepo.getKeyIndex(keyHash: String): Map<String, Any?>? = null
 
-private suspend fun getBackup(gemixNum: String): String? = null
+private suspend fun com.gemix.connect.data.FirestoreRepo.getBackup(gemixNum: String): String? = null
