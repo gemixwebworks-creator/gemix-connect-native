@@ -276,7 +276,6 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     // ============================================================
     private fun startMonitorLicense(fullUserId: String) {
         monitorJob?.cancel()
-        monitorJob?.cancel()
         repo.listenLicense(fullUserId) { lic ->
             val status = (lic?.status ?: "").lowercase()
             if (status == "inactive" || status == "deactivated" || status == "blocked") {
