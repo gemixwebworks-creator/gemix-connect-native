@@ -18,6 +18,13 @@
 // - forward, delete, copy, download -> ChatViewModel la
 // ============================================================
 package com.gemix.connect.ui.chat
+import androidx.compose.ui.graphics.Color
+import com.gemix.connect.ui.theme.GemixColors
+
+private val GemixBg: Color get() = GemixColors.Background
+private val GemixSubText: Color get() = GemixColors.TextGrey
+private val GemixText: Color get() = GemixColors.TextDark
+private val GemixBlue: Color get() = GemixColors.Blue
 
 import android.app.Application
 import androidx.compose.foundation.background

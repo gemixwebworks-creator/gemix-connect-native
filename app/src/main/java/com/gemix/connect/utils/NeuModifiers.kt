@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 fun Modifier.neuRaised(
     shape: Shape = RoundedCornerShape(16.dp),
     bg: Color = GemixColors.Background,
-    borderColor: Color = GemixColors.Border,
+    borderColor: Color = GemixColors.BorderWhite,
     borderWidth: Dp = 1.5.dp,
     elevation: Dp = 6.dp
 ): Modifier = this
@@ -62,7 +62,7 @@ fun Modifier.neuRaised(
 fun Modifier.neuInset(
     shape: Shape = RoundedCornerShape(16.dp),
     bg: Color = GemixColors.Background,
-    borderColor: Color = GemixColors.Border,
+    borderColor: Color = GemixColors.BorderWhite,
     borderWidth: Dp = 1.dp
 ): Modifier = this
     .background(color = bg, shape = shape)
@@ -74,7 +74,7 @@ fun Modifier.neuInset(
 // CSS: .close-modal - 34px circle
 fun Modifier.neuCircle(
     bg: Color = GemixColors.Background,
-    borderColor: Color = GemixColors.Border,
+    borderColor: Color = GemixColors.BorderWhite,
     borderWidth: Dp = 1.5.dp,
     elevation: Dp = 6.dp
 ): Modifier = this
@@ -93,7 +93,7 @@ fun Modifier.neuCircle(
 // box-shadow: 10px 10px 25px rgba(0,0,0,0.22), -6px -6px 16px rgba(255,255,255,0.7)
 fun Modifier.neuModal(
     bg: Color = GemixColors.Background,
-    borderColor: Color = GemixColors.Border
+    borderColor: Color = GemixColors.BorderWhite
 ): Modifier = this
     .shadow(
         elevation = 10.dp,
@@ -114,18 +114,18 @@ fun Modifier.neuBlueButton(
     .shadow(
         elevation = 5.dp,
         shape = RoundedCornerShape(16.dp),
-        ambientColor = GemixColors.BlueShadow,
-        spotColor = GemixColors.BlueShadow
+        ambientColor = GemixColors.ShadowBlueGrey,
+        spotColor = GemixColors.ShadowBlueGrey
     )
     .background(color = bg, shape = RoundedCornerShape(16.dp))
-    .border(width = 1.5.dp, color = GemixColors.Border, shape = RoundedCornerShape(16.dp))
+    .border(width = 1.5.dp, color = GemixColors.BorderWhite, shape = RoundedCornerShape(16.dp))
 
 // --- Locked Field ---
 // CSS: .neumo-input.locked-field
 // background #e3e8f2, color #4285d4
 // Ithu click panna mudiyathu - readOnly thaan
 fun Modifier.neuLockedField(
-    bg: Color = GemixColors.LockedFieldBg
+    bg: Color = GemixColors.LockedBg
 ): Modifier = this
     .background(color = bg, shape = RoundedCornerShape(16.dp))
-    .border(width = 1.dp, color = GemixColors.Border, shape = RoundedCornerShape(16.dp))
+    .border(width = 1.dp, color = GemixColors.BorderWhite, shape = RoundedCornerShape(16.dp))

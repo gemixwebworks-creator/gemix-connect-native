@@ -213,7 +213,7 @@ object GemixRingtoneManager {
             .apply()
     }
 
-    private fun getDefaultUri(): Uri = android.media.GemixRingtoneManager.getDefaultUri(android.media.GemixRingtoneManager.TYPE_RINGTONE)
+    private fun getDefaultUri(): Uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE)
 
     private fun playOnce(ctx: Context, uri: Uri) {
         try {
