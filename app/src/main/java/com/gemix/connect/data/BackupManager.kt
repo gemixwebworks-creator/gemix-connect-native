@@ -139,7 +139,7 @@ private fun com.gemix.connect.data.FirestoreRepo.getChatsJsonForBackup(gemixNum:
 
 private suspend fun com.gemix.connect.data.FirestoreRepo.saveBackup(gemixNum: String, payload: String) {}
 
-private suspend fun com.gemix.connect.data.FirestoreRepo.saveKeyIndex(keyHash: String, userId: String, gemixNum: String) {}
+private suspend fun com.gemix.connect.data.FirestoreRepo.saveKeyIndex(keyHash: String, userId: String, gemixNum: String = "") {}
 
 private suspend fun com.gemix.connect.data.FirestoreRepo.getKeyIndex(keyHash: String): Map<String, Any?>? = null
 
