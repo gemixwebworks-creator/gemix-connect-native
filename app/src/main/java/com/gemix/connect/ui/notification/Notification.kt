@@ -317,10 +317,10 @@ class GemixCallService : Service() {
         val isVideo = intent?.getBooleanExtra("isVideo", false) ?: false
         val label = if (isVideo) "VIP Video Call" else "VIP Voice Call"
         GemixNotificationManager.ensureChannels(this)
-        val openIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("gemix_peer", peerNum)
-        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val callIntent = Intent(this, MainActivity::class.java)
+        callIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        callIntent.putExtra("gemix_peer", peerNum)
+        val openIntent = PendingIntent.getActivity(this, 0, callIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notif = NotificationCompat.Builder(this, GemixChannels.SERVICE)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(callerName)
