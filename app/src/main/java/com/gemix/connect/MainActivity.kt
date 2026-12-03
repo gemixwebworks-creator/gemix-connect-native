@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.gemix.connect.data.SessionManager
 import com.gemix.connect.ui.auth.AuthViewModel
 import com.gemix.connect.ui.backup.BackupViewModel
+import com.gemix.connect.ui.call.CallScreen
 import com.gemix.connect.ui.call.CallState
 import com.gemix.connect.ui.call.CallViewModel
 import com.gemix.connect.ui.chat.ChatScreen
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
             var route by remember { mutableStateOf(AppRoute.HOME) }
             var peerInput by remember { mutableStateOf("") }
             var peerNameInput by remember { mutableStateOf("") }
+            var callMinimized by remember { mutableStateOf(false) }
 
             LaunchedEffect(authState.toast) {
                 authState.toast?.let {
@@ -105,6 +107,23 @@ class MainActivity : ComponentActivity() {
                 backupState.toast?.let {
                     Toast.makeText(this@MainActivity, it, Toast.LENGTH_SHORT).show()
                     backupVm.clearToast()
+                }
+            }
+            LaunchedEffect(callState.state, callState.showIncomingBanner) {
+                if (callState.showIncomingBanner) {
+                    callMinimized = false
+                    RingtoneManager.playRingtone(this@MainActivity)
+                } else if (callState.state == CallState.RINGING) {
+                    callMinimized = false
+                    RingtoneManager.playCallerTune(this@MainActivity)
+                } else if (callState.state == CallState.CONNECTING || callState.state == CallState.CONNECTED) {
+                    RingtoneManager.stopCallerTune()
+                    RingtoneManager.startCallAudio(this@MainActivity)
+                } else if (callState.state == CallState.ENDED || callState.state == CallState.IDLE) {
+                    callMinimized = false
+                    RingtoneManager.stopAll()
+                    RingtoneManager.stopCallAudio(this@MainActivity)
+                    GemixNotificationManager.cancelCallNotification(this@MainActivity)
                 }
             }
 
@@ -142,7 +161,9 @@ class MainActivity : ComponentActivity() {
                                 gemixNum = profile?.gemixNum ?: authState.gemixNum,
                                 peerInput = peerInput,
                                 peerNameInput = peerNameInput,
-                                onPeerInputChange = { peerInput = it.filter { ch -> ch.isDigit() }.take(5) },
+                                onPeerInputChange = { raw ->
+                                    peerInput = raw.filter { ch -> ch.isDigit() }.take(5)
+                                },
                                 onPeerNameChange = { peerNameInput = it },
                                 onOpenChat = {
                                     val num = peerInput.trim()
@@ -212,29 +233,73 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (callState.showIncomingBanner || callState.state == CallState.RINGING || callState.state == CallState.CONNECTING) {
+                val hasCallUi = callState.showIncomingBanner ||
+                    callState.state == CallState.CHECKING ||
+                    callState.state == CallState.RINGING ||
+                    callState.state == CallState.CONNECTING ||
+                    callState.state == CallState.CONNECTED ||
+                    callState.state == CallState.OFFLINE
+
+                if (hasCallUi && !callMinimized) {
+                    CallScreen(
+                        vm = callVm,
+                        onAcceptIncoming = {
+                            GemixNotificationManager.cancelCallNotification(this@MainActivity)
+                            RingtoneManager.stopAll()
+                            RingtoneManager.startCallAudio(this@MainActivity)
+                            callVm.acceptIncoming()
+                        },
+                        onDeclineIncoming = {
+                            GemixNotificationManager.cancelCallNotification(this@MainActivity)
+                            RingtoneManager.stopAll()
+                            RingtoneManager.stopCallAudio(this@MainActivity)
+                            callVm.declineIncoming()
+                        },
+                        onEndCall = {
+                            RingtoneManager.stopAll()
+                            RingtoneManager.stopCallAudio(this@MainActivity)
+                            callVm.endCall()
+                        },
+                        onToggleSpeaker = {
+                            val nextSpeaker = !callState.isSpeakerOn
+                            callVm.toggleSpeaker()
+                            RingtoneManager.setSpeakerMode(this@MainActivity, nextSpeaker)
+                        },
+                        onMinimize = { callMinimized = true }
+                    )
+                } else if (hasCallUi && callMinimized) {
                     CallOverlayBar(
                         title = if (callState.showIncomingBanner) callState.incomingCallerName else callState.peerName,
                         subtitle = if (callState.showIncomingBanner) {
-                            if (callState.incomingIsVideo) "Incoming Video Call" else "Incoming Voice Call"
+                            if (callState.incomingIsVideo) "Incoming Video Call (Tap to expand)" else "Incoming Voice Call (Tap to expand)"
                         } else {
                             "${callState.statusText} • ${callVm.formattedTimer()}"
                         },
                         isIncoming = callState.showIncomingBanner,
                         isMuted = callState.isMuted,
                         isSpeakerOn = callState.isSpeakerOn,
-                        onAccept = callVm::acceptIncoming,
+                        onAccept = {
+                            callMinimized = false
+                            GemixNotificationManager.cancelCallNotification(this@MainActivity)
+                            RingtoneManager.stopAll()
+                            RingtoneManager.startCallAudio(this@MainActivity)
+                            callVm.acceptIncoming()
+                        },
                         onDecline = {
+                            RingtoneManager.stopAll()
+                            RingtoneManager.stopCallAudio(this@MainActivity)
                             if (callState.showIncomingBanner) callVm.declineIncoming() else callVm.endCall()
                         },
                         onToggleMute = callVm::toggleMute,
                         onToggleSpeaker = {
+                            val nextSpeaker = !callState.isSpeakerOn
                             callVm.toggleSpeaker()
-                            RingtoneManager.setSpeakerMode(this@MainActivity, !callState.isSpeakerOn)
+                            RingtoneManager.setSpeakerMode(this@MainActivity, nextSpeaker)
                         },
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(12.dp)
+                            .clickable { callMinimized = false }
                     )
                 }
             }
@@ -259,11 +324,13 @@ class MainActivity : ComponentActivity() {
             "accept" -> {
                 GemixNotificationManager.cancelCallNotification(this)
                 RingtoneManager.stopAll()
+                RingtoneManager.startCallAudio(this)
                 callVm.acceptIncoming()
             }
             "decline" -> {
                 GemixNotificationManager.cancelCallNotification(this)
                 RingtoneManager.stopAll()
+                RingtoneManager.stopCallAudio(this)
                 callVm.declineIncoming()
             }
             else -> if (peer.isNotEmpty()) {
@@ -334,7 +401,7 @@ private fun LoginGateView(
         }
 
         if (!error.isNullOrBlank()) {
-            Text(error, color = Color(0xFFFF4B5C), fontSize = 13.sp)
+            Text(error, color = GemixColors.ErrorRed, fontSize = 13.sp)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -436,7 +503,7 @@ private fun HomeDashboardView(
             ) { Text("Backup & Ringtone") }
             Button(
                 onClick = onLogout,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF4B5C)),
+                colors = ButtonDefaults.buttonColors(containerColor = GemixColors.ErrorRed),
                 modifier = Modifier.weight(1f)
             ) { Text("Logout") }
         }
@@ -531,7 +598,7 @@ private fun CallOverlayBar(
                 if (isIncoming) {
                     Button(
                         onClick = onAccept,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2ECC71))
+                        colors = ButtonDefaults.buttonColors(containerColor = GemixColors.TickRead)
                     ) { Text("Accept") }
                 } else {
                     Button(onClick = onToggleMute) { Text(if (isMuted) "Unmute" else "Mute") }
@@ -539,7 +606,7 @@ private fun CallOverlayBar(
                 }
                 Button(
                     onClick = onDecline,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF4B5C))
+                    colors = ButtonDefaults.buttonColors(containerColor = GemixColors.ErrorRed)
                 ) { Text(if (isIncoming) "Decline" else "End") }
             }
         }
