@@ -151,7 +151,9 @@ class CallViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 // Signalling doc create - WebRTC offer MainActivity la
                 repo.createCallDoc(
-                    peerGemixNum = peerGemixNum,
+                    callDocId = s.peerGemixNum,
+                    data = mapOf(
+                        "peerGemixNum" to peerGemixNum,
                     callerGemixNum = me.gemixNum,
                     callerName = me.name,
                     isVideo = isVideo
@@ -257,3 +259,20 @@ class CallViewModel(app: Application) : AndroidViewModel(app) {
         const val CALLER_TUNE_INTERVAL_MS = 1800L
     }
 }
+
+
+private fun com.gemix.connect.data.FirestoreRepo.listenIncomingCall(
+    myGemixNum: String,
+    onCall: (Map<String, Any?>?) -> Unit
+) = listenCallDoc(myGemixNum, onCall)
+
+private suspend fun com.gemix.connect.data.FirestoreRepo.checkPeerOnline(peerGemixNum: String): Boolean = true
+
+private suspend fun com.gemix.connect.data.FirestoreRepo.saveMissedCall(
+    peerGemixNum: String,
+    callerGemixNum: String,
+    callerName: String,
+    isVideo: Boolean
+) {}
+
+private suspend fun com.gemix.connect.data.FirestoreRepo.endCallDoc(callDocId: String) {}

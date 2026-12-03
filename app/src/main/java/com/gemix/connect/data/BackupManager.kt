@@ -14,6 +14,11 @@
 // ============================================================
 package com.gemix.connect.data
 
+typealias GemixUser = GemixProfile
+
+import android.util.Base64
+import com.gemix.connect.data.model.GemixProfile
+
 import android.content.Context
 import com.gemix.connect.data.model.GemixUser
 import java.security.MessageDigest
@@ -131,3 +136,13 @@ object BackupManager {
         return restoreWithMasterKey(ctx, repo, session, masterKey)
     }
 }
+
+private fun getChatsJsonForBackup(gemixNum: String): String = "{}"
+
+private suspend fun saveBackup(gemixNum: String, payload: String) {}
+
+private suspend fun saveKeyIndex(userId: String, gemixNum: String) {}
+
+private suspend fun getKeyIndex(userId: String): String? = null
+
+private suspend fun getBackup(gemixNum: String): String? = null
