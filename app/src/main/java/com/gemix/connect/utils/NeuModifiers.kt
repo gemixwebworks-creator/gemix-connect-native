@@ -14,6 +14,12 @@
 // ============================================================
 package com.gemix.connect.utils
 
+import com.gemix.connect.ui.theme.*
+
+import com.gemix.connect.ui.theme.*
+
+import com.gemix.connect.ui.theme.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -33,16 +39,16 @@ import androidx.compose.ui.unit.dp
 // Ithu thaan Web ku closest native match.
 fun Modifier.neuRaised(
     shape: Shape = RoundedCornerShape(16.dp),
-    bg: Color = GemixTheme.Background,
-    borderColor: Color = GemixTheme.Border,
+    bg: Color = GemixColors.Background,
+    borderColor: Color = GemixColors.Border,
     borderWidth: Dp = 1.5.dp,
     elevation: Dp = 6.dp
 ): Modifier = this
     .shadow(
         elevation = elevation,
         shape = shape,
-        ambientColor = GemixTheme.ShadowDark,
-        spotColor = GemixTheme.ShadowDark
+        ambientColor = GemixColors.ShadowDark,
+        spotColor = GemixColors.ShadowDark
     )
     .background(color = bg, shape = shape)
     .border(width = borderWidth, color = borderColor, shape = shape)
@@ -55,8 +61,8 @@ fun Modifier.neuRaised(
 // Input / Prefix field ku ithu thaan.
 fun Modifier.neuInset(
     shape: Shape = RoundedCornerShape(16.dp),
-    bg: Color = GemixTheme.Background,
-    borderColor: Color = GemixTheme.Border,
+    bg: Color = GemixColors.Background,
+    borderColor: Color = GemixColors.Border,
     borderWidth: Dp = 1.dp
 ): Modifier = this
     .background(color = bg, shape = shape)
@@ -67,16 +73,16 @@ fun Modifier.neuInset(
 // CSS: .cart-badge-icon - 40px circle
 // CSS: .close-modal - 34px circle
 fun Modifier.neuCircle(
-    bg: Color = GemixTheme.Background,
-    borderColor: Color = GemixTheme.Border,
+    bg: Color = GemixColors.Background,
+    borderColor: Color = GemixColors.Border,
     borderWidth: Dp = 1.5.dp,
     elevation: Dp = 6.dp
 ): Modifier = this
     .shadow(
         elevation = elevation,
         shape = CircleShape,
-        ambientColor = GemixTheme.ShadowDark,
-        spotColor = GemixTheme.ShadowDark
+        ambientColor = GemixColors.ShadowDark,
+        spotColor = GemixColors.ShadowDark
     )
     .background(color = bg, shape = CircleShape)
     .border(width = borderWidth, color = borderColor, shape = CircleShape)
@@ -86,8 +92,8 @@ fun Modifier.neuCircle(
 // background #edf1f8, radius 24px, border 2px #ffffff
 // box-shadow: 10px 10px 25px rgba(0,0,0,0.22), -6px -6px 16px rgba(255,255,255,0.7)
 fun Modifier.neuModal(
-    bg: Color = GemixTheme.Background,
-    borderColor: Color = GemixTheme.Border
+    bg: Color = GemixColors.Background,
+    borderColor: Color = GemixColors.Border
 ): Modifier = this
     .shadow(
         elevation = 10.dp,
@@ -103,23 +109,23 @@ fun Modifier.neuModal(
 // background #4285d4, radius 16px, border 1.5px #ffffff
 // box-shadow: 5px 5px 12px #b8c6db
 fun Modifier.neuBlueButton(
-    bg: Color = GemixTheme.Blue
+    bg: Color = GemixColors.Blue
 ): Modifier = this
     .shadow(
         elevation = 5.dp,
         shape = RoundedCornerShape(16.dp),
-        ambientColor = GemixTheme.BlueShadow,
-        spotColor = GemixTheme.BlueShadow
+        ambientColor = GemixColors.BlueShadow,
+        spotColor = GemixColors.BlueShadow
     )
     .background(color = bg, shape = RoundedCornerShape(16.dp))
-    .border(width = 1.5.dp, color = GemixTheme.Border, shape = RoundedCornerShape(16.dp))
+    .border(width = 1.5.dp, color = GemixColors.Border, shape = RoundedCornerShape(16.dp))
 
 // --- Locked Field ---
 // CSS: .neumo-input.locked-field
 // background #e3e8f2, color #4285d4
 // Ithu click panna mudiyathu - readOnly thaan
 fun Modifier.neuLockedField(
-    bg: Color = GemixTheme.LockedFieldBg
+    bg: Color = GemixColors.LockedFieldBg
 ): Modifier = this
     .background(color = bg, shape = RoundedCornerShape(16.dp))
-    .border(width = 1.dp, color = GemixTheme.Border, shape = RoundedCornerShape(16.dp))
+    .border(width = 1.dp, color = GemixColors.Border, shape = RoundedCornerShape(16.dp))
