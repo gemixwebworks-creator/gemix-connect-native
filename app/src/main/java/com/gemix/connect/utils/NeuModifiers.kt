@@ -129,3 +129,13 @@ fun Modifier.neuLockedField(
 ): Modifier = this
     .background(color = bg, shape = RoundedCornerShape(16.dp))
     .border(width = 1.dp, color = GemixColors.BorderWhite, shape = RoundedCornerShape(16.dp))
+
+fun Modifier.neuPressed(
+    shape: Shape = RoundedCornerShape(16.dp),
+    bg: Color = GemixColors.Background
+): Modifier = this.neuInset(shape = shape, bg = bg)
+
+fun Modifier.neuCard(
+    shape: Shape = RoundedCornerShape(16.dp),
+    bg: Color = GemixColors.Background
+): Modifier = this.neuRaised(shape = shape, bg = bg, elevation = 4.dp)

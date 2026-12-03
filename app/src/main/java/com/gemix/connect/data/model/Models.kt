@@ -12,7 +12,7 @@
 // ============================================================
 package com.gemix.connect.data.model
 
-import com.gemix.connect.utils.GemixTheme
+import com.gemix.connect.ui.theme.GemixColors
 import androidx.compose.ui.graphics.Color
 
 // --- Profile ---
@@ -128,9 +128,9 @@ enum class TickStatus(
     // Theme.kt la irunthu colour edukkurom
     val color: Color
         get() = when (this) {
-            SENT -> GemixTheme.TickSent // #FF4B5C Red
-            DELIVERED -> GemixTheme.TickDelivered // #FF8C00 Orange
-            READ -> GemixTheme.TickRead // #2ECC71 Green
+            SENT -> GemixColors.TickSent // #FF4B5C Red
+            DELIVERED -> GemixColors.TickDelivered // #FF8C00 Orange
+            READ -> GemixColors.TickRead // #2ECC71 Green
         }
 
     companion object {

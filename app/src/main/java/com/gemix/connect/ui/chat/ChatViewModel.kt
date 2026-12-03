@@ -46,7 +46,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gemix.connect.data.FirestoreRepo
 import com.gemix.connect.data.SessionManager
+import com.gemix.connect.data.model.ActiveChatPeer
 import com.gemix.connect.data.model.ChatMessage
+import com.gemix.connect.data.model.GemixProfile
 import com.gemix.connect.data.model.TickStatus
 import com.gemix.connect.ui.theme.*
 import com.gemix.connect.utils.neuCard
@@ -100,16 +102,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _ui.value = _ui.value.copy(chatId = chatId, peerGemixNum = peerGemixNum, peerName = peerName, isLoading = true)
         viewModelScope.launch {
             // JS startCloudListeners: messages snapshot
-            repo.listenMessages(chatId).collect { list ->
+            val myNum = session.currentProfile?.gemixNum ?: ""
+            repo.messagesFlow(myNum, peerGemixNum).collect { list ->
                 _ui.value = _ui.value.copy(messages = list, isLoading = false)
                 // JS: chat open aana odane peer messages ah read ah mark pannu
                 markAllAsRead(chatId, list)
             }
         }
-        viewModelScope.launch {
-            repo.listenPresence(peerGemixNum).collect { online ->
-                _ui.value = _ui.value.copy(peerOnline = online)
-            }
+        val presenceReg = repo.listenPeerPresence(peerGemixNum) { presence ->
+            _ui.value = _ui.value.copy(peerOnline = presence.online)
         }
     }
 
@@ -125,12 +126,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _ui.value = _ui.value.copy(draft = "")
             try {
-                repo.sendMessage(
-                    chatId = s.chatId,
-                    senderGemixNum = me.gemixNum,
-                    senderName = me.name,
+                repo.sendTextMessage(
+                    myProfile = me,
+                    peer = ActiveChatPeer(name = s.peerName, gemixId = s.peerGemixNum),
                     text = text,
-                    type = "text"
+                    initialTick = TickStatus.SENT
                 )
             } catch (e: Exception) {
                 _ui.value = _ui.value.copy(toast = "Send fail - check network", draft = text)
@@ -142,8 +142,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun markAllAsRead(chatId: String, list: List<ChatMessage>) {
         val me = session.currentProfile ?: return
         viewModelScope.launch {
-            list.filter { it.senderGemixNum != me.gemixNum && it.tickStatus != TickStatus.READ }.forEach {
-                try { repo.updateTick(chatId, it.id, TickStatus.READ) } catch (_: Exception) {}
+            list.filter { it.senderGemixNum != me.gemixNum && it.tick != TickStatus.READ }.forEach {
+                try { repo.markRead(chatId, it.id) } catch (_: Exception) {}
             }
         }
     }
@@ -152,9 +152,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun markDelivered(messageId: String) {
         val s = _ui.value
         val msg = s.messages.find { it.id == messageId } ?: return
-        if (!TickColors.canUpgrade(msg.tickStatus, TickStatus.DELIVERED)) return
+        if (!TickColors.canUpgrade(msg.tick, TickStatus.DELIVERED)) return
         viewModelScope.launch {
-            try { repo.updateTick(s.chatId, messageId, TickStatus.DELIVERED) } catch (_: Exception) {}
+            try { repo.markDelivered(s.chatId, messageId) } catch (_: Exception) {}
         }
     }
 
@@ -174,15 +174,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val me = session.currentProfile ?: return
         viewModelScope.launch {
             try {
-                repo.sendMessage(
-                    chatId = toChatId,
-                    senderGemixNum = me.gemixNum,
-                    senderName = me.name,
-                    text = msg.text,
-                    type = msg.type,
-                    fileUrl = msg.fileUrl,
-                    caption = msg.caption,
-                    forwarded = true
+                repo.forwardMessage(
+                    myProfile = me,
+                    targetPeerGemixId = toChatId,
+                    original = msg
                 )
                 _ui.value = _ui.value.copy(toast = "Forwarded!")
             } catch (e: Exception) {
@@ -261,8 +256,8 @@ fun ChatScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        TickColors.glyphFor(msg.tickStatus),
-                                        color = TickColors.colorFor(msg.tickStatus),
+                                        TickColors.glyphFor(msg.tick),
+                                        color = TickColors.colorFor(msg.tick),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         letterSpacing = (-1).sp
